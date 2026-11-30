@@ -24,25 +24,25 @@
   <script>
     const canvas = document.getElementById("road");
     const ctx = canvas.getContext("2d");
-    const lanes =;
+    const lanes = new Array(40, 140, 240);
     let playerLane = 1, playerY = 390, score = 0, speed = 4, gameOver = false, lineOffset = 0;
-    let enemies = [
+    let enemies = new Array(
       { lane: 0, y: -100, color: "#00a8ff" },
       { lane: 2, y: -320, color: "#9c88ff" }
-    ];
+    );
 
     function moveLeft() { if (playerLane > 0 && !gameOver) playerLane--; }
     function moveRight() { if (playerLane < 2 && !gameOver) playerLane++; }
     function restartGame() {
       playerLane = 1; score = 0; speed = 4; gameOver = false;
-      enemies = [
+      enemies = new Array(
         { lane: 0, y: -100, color: "#00a8ff" },
         { lane: 2, y: -320, color: "#9c88ff" }
-      ];
+      );
       loop();
     }
 
-    document.addEventListener("keydown", e => {
+    document.addEventListener("keydown", function(e) {
       if (e.key === "ArrowLeft") moveLeft();
       if (e.key === "ArrowRight") moveRight();
       if (e.key === "Enter" && gameOver) restartGame();
@@ -84,11 +84,11 @@
         ctx.fillRect(206, y + lineOffset, 4, 22);
       }
 
-      drawCar(lanes[playerLane], playerY, "#e84118");
+      drawCar(lanes.at(playerLane), playerY, "#e84118");
 
-      enemies.forEach(enemy => {
+      enemies.forEach(function(enemy) {
         enemy.y += speed;
-        drawCar(lanes[enemy.lane], enemy.y, enemy.color);
+        drawCar(lanes.at(enemy.lane), enemy.y, enemy.color);
 
         if (enemy.lane === playerLane && enemy.y + 65 > playerY && enemy.y < playerY + 65) {
           gameOver = true;
