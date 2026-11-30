@@ -2,17 +2,18 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Car Racing Game</title>
   <style>
     body { margin: 0; background: #1e272e; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; color: white; font-family: sans-serif; }
     canvas { background: #2f3640; border-left: 6px solid #fbc531; border-right: 6px solid #fbc531; box-shadow: 0 0 25px rgba(0,0,0,0.6); }
-    .controls { margin-top: 12px; display: flex; gap: 20px; }
-    button { padding: 10px 24px; font-size: 16px; border: none; border-radius: 6px; background: #e84118; color: white; cursor: pointer; font-weight: bold; }
+    .controls { margin-top: 12px; display: flex; gap: 15px; }
+    button { padding: 10px 20px; font-size: 16px; border: none; border-radius: 6px; background: #e84118; color: white; cursor: pointer; font-weight: bold; }
     button:active { background: #c23616; }
   </style>
 </head>
 <body>
-  <h3>Car Racing (Left / Right Arrow Keys या बटन दबाएं)</h3>
+  <h3>Car Racing (Arrow Keys या बटन दबाएं)</h3>
   <canvas id="road" width="320" height="480"></canvas>
   <div class="controls">
     <button onclick="moveLeft()">⬅️ बाएँ</button>
@@ -25,13 +26,19 @@
     const ctx = canvas.getContext("2d");
     const lanes =;
     let playerLane = 1, playerY = 390, score = 0, speed = 4, gameOver = false, lineOffset = 0;
-    let enemies = [{ lane: 0, y: -100, color: "#00a8ff" }, { lane: 2, y: -320, color: "#9c88ff" }];
+    let enemies = [
+      { lane: 0, y: -100, color: "#00a8ff" },
+      { lane: 2, y: -320, color: "#9c88ff" }
+    ];
 
     function moveLeft() { if (playerLane > 0 && !gameOver) playerLane--; }
     function moveRight() { if (playerLane < 2 && !gameOver) playerLane++; }
     function restartGame() {
       playerLane = 1; score = 0; speed = 4; gameOver = false;
-      enemies = [{ lane: 0, y: -100, color: "#00a8ff" }, { lane: 2, y: -320, color: "#9c88ff" }];
+      enemies = [
+        { lane: 0, y: -100, color: "#00a8ff" },
+        { lane: 2, y: -320, color: "#9c88ff" }
+      ];
       loop();
     }
 
@@ -43,10 +50,16 @@
 
     function drawCar(x, y, color) {
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.roundRect(x, y, 40, 70, 8); ctx.fill();
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(x, y, 40, 70, 8);
+      } else {
+        ctx.rect(x, y, 40, 70);
+      }
+      ctx.fill();
       ctx.fillStyle = "#1e272e";
-      ctx.fillRect(x + 6, y + 14, 28, 16); // विंडशील्ड
-      ctx.fillRect(x + 6, y + 46, 28, 12); // पिछली खिड़की
+      ctx.fillRect(x + 6, y + 14, 28, 16);
+      ctx.fillRect(x + 6, y + 46, 28, 12);
     }
 
     function loop() {
@@ -64,7 +77,6 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // सड़क की सफेद पट्टियाँ
       ctx.fillStyle = "#dcdde1";
       lineOffset = (lineOffset + speed) % 40;
       for (let y = -40; y < canvas.height; y += 40) {
@@ -72,20 +84,16 @@
         ctx.fillRect(206, y + lineOffset, 4, 22);
       }
 
-      // खिलाड़ी की कार
       drawCar(lanes[playerLane], playerY, "#e84118");
 
-      // दुश्मन गाड़ियाँ
       enemies.forEach(enemy => {
         enemy.y += speed;
         drawCar(lanes[enemy.lane], enemy.y, enemy.color);
 
-        // टक्कर जांचना
         if (enemy.lane === playerLane && enemy.y + 65 > playerY && enemy.y < playerY + 65) {
           gameOver = true;
         }
 
-        // गाड़ी नीचे निकलने पर नया ट्रैफ़िक और स्कोर
         if (enemy.y > canvas.height) {
           enemy.y = -100 - Math.random() * 120;
           enemy.lane = Math.floor(Math.random() * 3);
@@ -94,7 +102,6 @@
         }
       });
 
-      // स्कोर दिखाना
       ctx.fillStyle = "#fbc531";
       ctx.font = "bold 18px sans-serif";
       ctx.fillText("Score: " + score, 14, 28);
